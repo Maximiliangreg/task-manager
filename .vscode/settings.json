@@ -1,0 +1,25 @@
+{
+  "intelephense.environment.includePaths": [
+    "backend/vendor"
+  ],
+  "intelephense.files.exclude": {
+    "**/node_modules": true,
+    "**/vendor/**": true
+  },
+  "intelephense.stubs": [
+    "pdo",
+    "redis",
+    "zip",
+    "zlib",
+    "curl",
+    "json",
+    "mbstring",
+    "standard"
+  ],
+  "intelephense.diagnostics.undefinedTypes": true,
+  "intelephense.diagnostics.undefinedFunctions": true,
+  "intelephense.diagnostics.undefinedMethods": true,
+  "intelephense.diagnostics.undefinedProperties": true,
+
+  "claudeCodeChat.permissions.yoloMode": false
+}

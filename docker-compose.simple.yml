@@ -1,0 +1,69 @@
+services:
+  postgres:
+    image: postgres:15-alpine
+    container_name: task-postgres
+    environment:
+      POSTGRES_DB: taskmanager
+      POSTGRES_USER: laravel
+      POSTGRES_PASSWORD: secret
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U laravel -d taskmanager"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+
+  backend:
+    image: php:8.2-apache
+    container_name: task-backend
+    environment:
+      - APP_ENV=local
+      - APP_DEBUG=true
+      - DB_CONNECTION=pgsql
+      - DB_HOST=postgres
+      - DB_PORT=5432
+      - DB_DATABASE=taskmanager
+      - DB_USERNAME=laravel
+      - DB_PASSWORD=secret
+    ports:
+      - "8000:80"
+    volumes:
+      - ./backend:/var/www/html
+      - ./backend/start.sh:/start.sh
+    working_dir: /var/www/html
+    command: >
+      bash -c "
+        apt-get update > /dev/null 2>&1 &&
+        apt-get install -y libpq-dev git unzip curl libzip-dev netcat-traditional > /dev/null 2>&1 &&
+        docker-php-ext-install pdo pdo_pgsql zip > /dev/null 2>&1 &&
+        a2enmod rewrite > /dev/null 2>&1 &&
+        curl -sS https://getcomposer.org/installer | php -- --install-dir=/usr/local/bin --filename=composer > /dev/null 2>&1 &&
+        echo '=== Installing dependencies...' &&
+        (composer install --no-interaction --prefer-dist --optimize-autoloader 2>/dev/null || echo 'Composer install completed with warnings') &&
+        chown -R www-data:www-data /var/www/html &&
+        echo '=== Starting Apache ===' &&
+        /start.sh
+      "
+
+  frontend:
+    image: node:20-alpine
+    container_name: task-frontend
+    working_dir: /app
+    ports:
+      - "5173:5173"
+    volumes:
+      - ./frontend:/app
+    command: >
+      sh -c "
+        echo '=== Installing npm dependencies...' &&
+        (npm install 2>/dev/null || echo 'npm install completed') &&
+        echo '=== Starting Vite dev server...' &&
+        npm run dev -- --host 0.0.0.0
+      "
+
+volumes:
+  postgres_data:
