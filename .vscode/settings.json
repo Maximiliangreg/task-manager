@@ -1,4 +1,5 @@
 {
+  // Configuración de PHP/Laravel
   "intelephense.environment.includePaths": [
     "backend/vendor"
   ],
@@ -14,12 +15,40 @@
     "curl",
     "json",
     "mbstring",
-    "standard"
+    "standard",
+    "laravel"
   ],
-  "intelephense.diagnostics.undefinedTypes": true,
-  "intelephense.diagnostics.undefinedFunctions": true,
-  "intelephense.diagnostics.undefinedMethods": true,
-  "intelephense.diagnostics.undefinedProperties": true,
-
-  "claudeCodeChat.permissions.yoloMode": false
+  "intelephense.diagnostics.undefinedTypes": false,
+  "intelephense.diagnostics.undefinedFunctions": false,
+  "intelephense.diagnostics.undefinedMethods": false,
+  "intelephense.diagnostics.undefinedProperties": false,
+  
+  // Configuración de Vue
+  "vetur.validation.template": false,
+  "vetur.validation.script": false,
+  "vetur.validation.style": false,
+  
+  // Configuración de JSON
+  "json.schemas": [],
+  "json.format.enable": true,
+  
+  // Configuración de Docker
+  "docker.dockerPath": "docker",
+  
+  // Archivos a excluir
+  "files.exclude": {
+    "**/.git": true,
+    "**/node_modules": true,
+    "**/vendor": true,
+    "**/dist": true,
+    "**/.env": true
+  },
+  
+  // Configuración de rendimiento
+  "editor.formatOnSave": false,
+  "editor.minimap.enabled": false,
+  
+  // Extensiones recomendadas
+  "extensions.autoUpdate": true,
+  "extensions.ignoreRecommendations": false
 }

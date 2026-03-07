@@ -3,7 +3,6 @@
 namespace App\Http\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
-use Illuminate\Validation\Rule;
 
 class UpdateTaskRequest extends FormRequest
 {
@@ -11,18 +10,17 @@ class UpdateTaskRequest extends FormRequest
 
     public function rules(): array
     {
+        $taskId = $this->route('task')?->id;
+        
         return [
-            'title' => 'sometimes|string|max:255|unique:tasks,title,' . $this->route('task')->id,
-            'description' => 'nullable|string',
-            'status' => [
-                'sometimes',
-                Rule::in(['pending', 'inProgress', 'done']),
-                function ($attribute, $value, $fail) {
-                    if ($value === 'done' && !$this->route('task')->canBeMarkedAsDone()) {
-                        $fail('No se puede marcar como completada si tiene items incompletos.');
-                    }
-                },
+            'title' => [
+                'required',
+                'string',
+                'max:255',
+                "unique:tasks,title,{$taskId}"
             ],
+            'description' => 'nullable|string',
+            'status' => 'nullable|in:pending,inProgress,done',
         ];
     }
 }

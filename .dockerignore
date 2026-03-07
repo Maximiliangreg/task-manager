@@ -1,0 +1,49 @@
+# Dependencies
+node_modules
+vendor
+
+# Build outputs
+dist
+frontend/dist
+
+# IDE
+.vscode
+.idea
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Git
+.git
+.gitignore
+
+# Logs
+*.log
+npm-debug.log*
+
+# Environment
+.env
+.env.local
+.env.*.local
+
+# Testing
+coverage
+.phpunit.cache
+
+# Docker
+docker
+Dockerfile
+docker-compose*
+
+# Scripts
+*.sh
+*.bat
+*.ps1
+
+# Docs
+README.md
+CHANGES_SUMMARY.md
+TODO.md
+TESTING_PLAN.md
+MANUAL-GITHUB-COMMANDS.md

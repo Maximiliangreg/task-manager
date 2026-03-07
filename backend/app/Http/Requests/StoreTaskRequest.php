@@ -10,8 +10,17 @@ class StoreTaskRequest extends FormRequest
 
     public function rules(): array
     {
+        $taskId = $this->route('task')?->id;
+        
         return [
-            'title' => 'required|string|max:255|unique:tasks,title',
+            'title' => [
+                'required',
+                'string',
+                'max:255',
+                $taskId 
+                    ? "unique:tasks,title,{$taskId}" 
+                    : 'unique:tasks,title'
+            ],
             'description' => 'nullable|string',
             'status' => 'nullable|in:pending,inProgress,done',
         ];

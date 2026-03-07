@@ -33,14 +33,6 @@ WORKDIR /var/www/html
 # Copiar todo el código
 COPY . .
 
-# Instalar dependencias PHP (con timeout extendido)
-RUN composer install \
-    --no-interaction \
-    --prefer-dist \
-    --optimize-autoloader \
-    --no-scripts \
-    --timeout=600
-
 # Permisos
 RUN chown -R www-data:www-data /var/www/html \
     && mkdir -p storage bootstrap/cache \

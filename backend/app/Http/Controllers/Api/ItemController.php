@@ -20,47 +20,23 @@ class ItemController extends Controller
     public function store(StoreItemRequest $request, Task $task)
     {
         $item = $task->items()->create($request->validated());
-        // Refresh task and load items to get updated status (adding item may change status)
-        $task->refresh();
-        $task->load('items');
-        return response()->json([
-            'data' => [
-                'item' => new ItemResource($item),
-                'task' => new \App\Http\Resources\TaskResource($task)
-            ]
-        ]);
+        return new ItemResource($item);
     }
 
-    public function show(Task $task, Item $item)
+    public function show(Item $item)
     {
         return new ItemResource($item);
     }
 
-    public function update(UpdateItemRequest $request, Task $task, Item $item)
+    public function update(UpdateItemRequest $request, Item $item)
     {
         $item->update($request->validated());
-        // Refresh task and load items to get updated status
-        $task->refresh();
-        $task->load('items');
-        return response()->json([
-            'data' => [
-                'item' => new ItemResource($item),
-                'task' => new \App\Http\Resources\TaskResource($task)
-            ]
-        ]);
+        return new ItemResource($item);
     }
 
-    public function destroy(Task $task, Item $item)
+    public function destroy(Item $item)
     {
         $item->delete();
-        // Refresh task and load items to get updated status (deleting item may change status)
-        $task->refresh();
-        $task->load('items');
-        return response()->json([
-            'data' => [
-                'message' => 'Item deleted successfully',
-                'task' => new \App\Http\Resources\TaskResource($task)
-            ]
-        ]);
+        return response()->json(['message' => 'Item deleted successfully']);
     }
 }

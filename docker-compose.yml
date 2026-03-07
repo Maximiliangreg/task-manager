@@ -1,21 +1,25 @@
+version: '3.8'
+
 services:
+  # PostgreSQL - Base de datos
   postgres:
     image: postgres:15-alpine
     container_name: task-postgres
     environment:
       POSTGRES_DB: taskmanager
       POSTGRES_USER: laravel
-      POSTGRES_PASSWORD: secret
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-secret}
     volumes:
       - postgres_data:/var/lib/postgresql/data
-    ports:
-      - "5432:5432"
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U laravel -d taskmanager"]
       interval: 5s
       timeout: 5s
       retries: 5
+    networks:
+      - task-network
 
+  # Aplicación Laravel (Blade)
   app:
     build:
       context: ./backend
@@ -25,19 +29,23 @@ services:
       postgres:
         condition: service_healthy
     environment:
-      APP_ENV: local
-      APP_DEBUG: true
-      APP_KEY: base64:2Qzv8K5z7X3v2Y9c4D1e5F6g7H8i9J0k1L2m3N4o5P6q7R8s9T0u1V2w3x4y5z6=
-      DB_CONNECTION: pgsql
-      DB_HOST: postgres
-      DB_PORT: 5432
-      DB_DATABASE: taskmanager
-      DB_USERNAME: laravel
-      DB_PASSWORD: secret
-    volumes:
-      - ./backend:/var/www/html
+      - APP_ENV=production
+      - APP_DEBUG=${APP_DEBUG:-false}
+      - DB_CONNECTION=pgsql
+      - DB_HOST=postgres
+      - DB_PORT=5432
+      - DB_DATABASE=taskmanager
+      - DB_USERNAME=laravel
+      - DB_PASSWORD=${DB_PASSWORD:-secret}
     ports:
       - "8000:80"
+    networks:
+      - task-network
+    restart: unless-stopped
 
 volumes:
   postgres_data:
+
+networks:
+  task-network:
+    driver: bridge

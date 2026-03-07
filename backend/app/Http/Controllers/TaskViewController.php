@@ -11,21 +11,21 @@ class TaskViewController extends Controller
     {
         $filter = $request->get('filter', 'all');
         
-        $query = Task::with('items');
-        
-        if ($filter !== 'all') {
-            $query->where('status', $filter);
+        $tasksQuery = Task::with('items')->orderBy('created_at', 'desc');
+
+        if (in_array($filter, ['pending', 'inProgress', 'done'])) {
+            $tasksQuery->where('status', $filter);
         }
-        
-        $tasks = $query->latest()->get();
-        
+
+        $tasks = $tasksQuery->get();
+
         $counts = [
             'all' => Task::count(),
             'pending' => Task::where('status', 'pending')->count(),
             'inProgress' => Task::where('status', 'inProgress')->count(),
             'done' => Task::where('status', 'done')->count(),
         ];
-        
+
         return view('tasks.index', compact('tasks', 'filter', 'counts'));
     }
 }

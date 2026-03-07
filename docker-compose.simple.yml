@@ -1,4 +1,5 @@
 services:
+  # Base de datos PostgreSQL
   postgres:
     image: postgres:15-alpine
     container_name: task-postgres
@@ -16,10 +17,18 @@ services:
       timeout: 5s
       retries: 10
       start_period: 10s
+    networks:
+      - task-network
 
+  # Backend Laravel con Apache
   backend:
-    image: php:8.2-apache
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
     container_name: task-backend
+    depends_on:
+      postgres:
+        condition: service_healthy
     environment:
       - APP_ENV=local
       - APP_DEBUG=true
@@ -33,37 +42,29 @@ services:
       - "8000:80"
     volumes:
       - ./backend:/var/www/html
-      - ./backend/start.sh:/start.sh
     working_dir: /var/www/html
+    networks:
+      - task-network
     command: >
       bash -c "
-        apt-get update > /dev/null 2>&1 &&
-        apt-get install -y libpq-dev git unzip curl libzip-dev netcat-traditional > /dev/null 2>&1 &&
-        docker-php-ext-install pdo pdo_pgsql zip > /dev/null 2>&1 &&
-        a2enmod rewrite > /dev/null 2>&1 &&
-        curl -sS https://getcomposer.org/installer | php -- --install-dir=/usr/local/bin --filename=composer > /dev/null 2>&1 &&
-        echo '=== Installing dependencies...' &&
-        (composer install --no-interaction --prefer-dist --optimize-autoloader 2>/dev/null || echo 'Composer install completed with warnings') &&
-        chown -R www-data:www-data /var/www/html &&
-        echo '=== Starting Apache ===' &&
-        /start.sh
-      "
-
-  frontend:
-    image: node:20-alpine
-    container_name: task-frontend
-    working_dir: /app
-    ports:
-      - "5173:5173"
-    volumes:
-      - ./frontend:/app
-    command: >
-      sh -c "
-        echo '=== Installing npm dependencies...' &&
-        (npm install 2>/dev/null || echo 'npm install completed') &&
-        echo '=== Starting Vite dev server...' &&
-        npm run dev -- --host 0.0.0.0
+        cp -n .env.example .env 2>/dev/null || true
+        if [ ! -f .env ]; then
+          echo 'DB_CONNECTION=pgsql' > .env
+          echo 'DB_HOST=postgres' >> .env
+          echo 'DB_PORT=5432' >> .env
+          echo 'DB_DATABASE=taskmanager' >> .env
+          echo 'DB_USERNAME=laravel' >> .env
+          echo 'DB_PASSWORD=secret' >> .env
+        fi
+        composer install --no-interaction --prefer-dist
+        php artisan key:generate --force
+        php artisan migrate --force
+        apache2-foreground
       "
 
 volumes:
   postgres_data:
+
+networks:
+  task-network:
+    driver: bridge

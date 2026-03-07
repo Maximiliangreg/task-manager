@@ -16,7 +16,7 @@ Write-Host "========================================" -ForegroundColor Cyan
 # Configuracion
 $repoName = "task-manager"
 $githubUser = "Maximiliangreg"
-$repoDescription = "Task Manager con Laravel API y Vue.js Frontend - Lista desplegable con filtros"
+$repoDescription = "Task Manager con Laravel y Blade - Lista desplegable con filtros"
 
 Write-Host ""
 Write-Host "Configuracion:" -ForegroundColor Yellow
@@ -162,14 +162,14 @@ Write-Host "OK Archivos agregados" -ForegroundColor Green
 # Commit
 Write-Host ""
 Write-Host "Creando commit..." -ForegroundColor Yellow
-git commit -m "Initial commit: Task Manager with Laravel API and Vue.js frontend
+git commit -m "Initial commit: Task Manager with Laravel and Blade UI
 
 Features:
-- Single expandable task list with filters
-- Inline item management (no modals)
+- Single expandable task list with filters using Blade
+- Inline item management (no modals) with vanilla JavaScript
 - Optimized Laravel OOP backend
-- Docker setup for easy deployment
-- Status auto-update based on items" 2>$null
+- Docker setup for easy local deployment
+- Task status auto-updates based on its items" 2>$null
 
 if ($LASTEXITCODE -ne 0) {
     Write-Host "No hay cambios para commitear o error en commit" -ForegroundColor Yellow
@@ -209,4 +209,4 @@ Write-Host "  git clone $repoUrl" -ForegroundColor White
 Write-Host ""
 Write-Host "Para ejecutar localmente:" -ForegroundColor Yellow
 Write-Host "  cd task-manager" -ForegroundColor White
-Write-Host "  .\start-simple.ps1" -ForegroundColor White
+Write-Host "  .\deploy-local.bat" -ForegroundColor White

@@ -16,5 +16,3 @@ phpstan.neon
 README.md
 *.md
 .dockerignore
-Dockerfile
-start.sh
